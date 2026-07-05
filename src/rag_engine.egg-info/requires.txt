@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pypdf
+qdrant-client
+requests
+inngest
+streamlit
+
+[dev]
+pytest
+ruff
