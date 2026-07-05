@@ -1,80 +1,82 @@
-import { useState, useRef } from 'react'
+import { useState, useRef } from "react";
 
 // All requests go through the FastAPI backend — the browser never
 // talks to Qdrant or the embedding/generation providers directly.
-const API_BASE = 'http://localhost:8000'
+const API_BASE = "https://rag-engine-vevt.onrender.com";
 
 export default function App() {
-  const [file, setFile] = useState(null)
-  const [ingestState, setIngestState] = useState('idle') // idle | loading | success | error
-  const [ingestMessage, setIngestMessage] = useState('')
-  const [ingested, setIngested] = useState(false)
+  const [file, setFile] = useState(null);
+  const [ingestState, setIngestState] = useState("idle"); // idle | loading | success | error
+  const [ingestMessage, setIngestMessage] = useState("");
+  const [ingested, setIngested] = useState(false);
 
-  const [question, setQuestion] = useState('')
-  const [queryState, setQueryState] = useState('idle') // idle | loading | success | error
-  const [answer, setAnswer] = useState(null)
-  const [sources, setSources] = useState([])
-  const [queryError, setQueryError] = useState('')
+  const [question, setQuestion] = useState("");
+  const [queryState, setQueryState] = useState("idle"); // idle | loading | success | error
+  const [answer, setAnswer] = useState(null);
+  const [sources, setSources] = useState([]);
+  const [queryError, setQueryError] = useState("");
 
-  const fileInputRef = useRef(null)
+  const fileInputRef = useRef(null);
 
   function handleFileSelect(e) {
-    const selected = e.target.files?.[0]
-    if (selected) setFile(selected)
+    const selected = e.target.files?.[0];
+    if (selected) setFile(selected);
   }
 
   async function handleIngest() {
-    if (!file) return
-    setIngestState('loading')
-    setIngestMessage('')
+    if (!file) return;
+    setIngestState("loading");
+    setIngestMessage("");
 
-    const formData = new FormData()
-    formData.append('file', file)
+    const formData = new FormData();
+    formData.append("file", file);
 
     try {
       const res = await fetch(`${API_BASE}/ingest`, {
-        method: 'POST',
+        method: "POST",
         body: formData,
-      })
-      const data = await res.json()
+      });
+      const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.detail || 'Ingestion failed.')
+        throw new Error(data.detail || "Ingestion failed.");
       }
 
-      setIngestState('success')
-      setIngestMessage(`${data.chunks_stored} chunks stored from ${data.filename}`)
-      setIngested(true)
+      setIngestState("success");
+      setIngestMessage(
+        `${data.chunks_stored} chunks stored from ${data.filename}`,
+      );
+      setIngested(true);
     } catch (err) {
-      setIngestState('error')
-      setIngestMessage(err.message)
+      setIngestState("error");
+      setIngestMessage(err.message);
     }
   }
 
   async function handleAsk() {
-    if (!question.trim()) return
-    setQueryState('loading')
-    setQueryError('')
-    setAnswer(null)
+    if (!question.trim()) return;
+    setQueryState("loading");
+    setQueryError("");
+    setAnswer(null);
 
     try {
       const res = await fetch(`${API_BASE}/query`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, top_k: 3 }),
-      })
-      const data = await res.json()
+      });
+      const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.detail || 'Query failed.')
+        throw new Error(data.detail || "Query failed.");
       }
 
-      setAnswer(data.answer)
-      setSources(data.sources || [])
-      setQueryState('success')
+      setAnswer(data.answer);
+      setSources(data.sources || []);
+      setQueryState("success");
     } catch (err) {
-      setQueryError(err.message)
-      setQueryState('error')
+      setQueryError(err.message);
+      setQueryState("error");
     }
   }
 
@@ -88,13 +90,16 @@ export default function App() {
 
       {/* ---------- STEP 1: INGEST ---------- */}
       <section className="section">
-        <div className={`section-label ${!ingested ? 'active' : ''}`}>
+        <div className={`section-label ${!ingested ? "active" : ""}`}>
           <span className="num">1</span>
           <span>Upload a document</span>
         </div>
 
         <div className="card">
-          <div className="dropzone" onClick={() => fileInputRef.current?.click()}>
+          <div
+            className="dropzone"
+            onClick={() => fileInputRef.current?.click()}
+          >
             <input
               ref={fileInputRef}
               type="file"
@@ -114,21 +119,21 @@ export default function App() {
           <button
             className="primary"
             onClick={handleIngest}
-            disabled={!file || ingestState === 'loading'}
+            disabled={!file || ingestState === "loading"}
           >
-            {ingestState === 'loading' ? 'Ingesting…' : 'Ingest PDF'}
+            {ingestState === "loading" ? "Ingesting…" : "Ingest PDF"}
           </button>
 
-          {ingestState === 'loading' && (
+          {ingestState === "loading" && (
             <div className="status-line">
               <span className="spinner" />
               <span>Chunking, embedding, and storing…</span>
             </div>
           )}
-          {ingestState === 'success' && (
+          {ingestState === "success" && (
             <div className="status-line success">✓ {ingestMessage}</div>
           )}
-          {ingestState === 'error' && (
+          {ingestState === "error" && (
             <div className="status-line error">✗ {ingestMessage}</div>
           )}
         </div>
@@ -136,14 +141,16 @@ export default function App() {
 
       {/* ---------- STEP 2: ASK ---------- */}
       <section className="section">
-        <div className={`section-label ${ingested ? 'active' : ''}`}>
+        <div className={`section-label ${ingested ? "active" : ""}`}>
           <span className="num">2</span>
           <span>Ask a question</span>
         </div>
 
         <div className="card">
           {!ingested ? (
-            <div className="empty-state">Ingest a document first to unlock this step.</div>
+            <div className="empty-state">
+              Ingest a document first to unlock this step.
+            </div>
           ) : (
             <>
               <textarea
@@ -151,24 +158,26 @@ export default function App() {
                 placeholder="What is this document about?"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                disabled={queryState === 'loading'}
+                disabled={queryState === "loading"}
                 rows={2}
               />
               <button
                 className="primary"
                 onClick={handleAsk}
-                disabled={!question.trim() || queryState === 'loading'}
+                disabled={!question.trim() || queryState === "loading"}
               >
-                {queryState === 'loading' ? 'Searching…' : 'Ask'}
+                {queryState === "loading" ? "Searching…" : "Ask"}
               </button>
 
-              {queryState === 'loading' && (
+              {queryState === "loading" && (
                 <div className="status-line">
                   <span className="spinner" />
-                  <span>Retrieving relevant chunks and generating an answer…</span>
+                  <span>
+                    Retrieving relevant chunks and generating an answer…
+                  </span>
                 </div>
               )}
-              {queryState === 'error' && (
+              {queryState === "error" && (
                 <div className="status-line error">✗ {queryError}</div>
               )}
 
@@ -177,12 +186,16 @@ export default function App() {
                   <p>{answer}</p>
 
                   <details className="evidence">
-                    <summary>{sources.length} source chunk{sources.length !== 1 ? 's' : ''} used</summary>
+                    <summary>
+                      {sources.length} source chunk
+                      {sources.length !== 1 ? "s" : ""} used
+                    </summary>
                     <div className="evidence-list">
                       {sources.map((chunk, i) => (
                         <div className="evidence-chip" key={i}>
                           <span className="tag">[{i + 1}]</span>
-                          {chunk.slice(0, 240)}{chunk.length > 240 ? '…' : ''}
+                          {chunk.slice(0, 240)}
+                          {chunk.length > 240 ? "…" : ""}
                         </div>
                       ))}
                     </div>
@@ -194,5 +207,5 @@ export default function App() {
         </div>
       </section>
     </div>
-  )
+  );
 }
