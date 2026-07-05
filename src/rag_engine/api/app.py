@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
  
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite's default dev server port
+    allow_origins=["https://rag-engine-eta.vercel.app/"],  # Vite's default dev server port
     allow_methods=["*"],
     allow_headers=["*"],
 )
